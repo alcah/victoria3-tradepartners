@@ -1,124 +1,207 @@
-﻿types market_panel {
-    type trade_partners_charts = flowcontainer {
-        spacing = 5
-        compact_chart = {
-            blockoverride "datamodel" {
-                datamodel = "[Market.GetOwner.MakeScope.GetList('trade_partners_all_markets_export')]"
-            }
+# Trade Partners Charts (extends vanilla `compact_chart` for 540px market panel compatibility)
+# Uses vanilla neutral trade-flow colors: #gold_value (Exports) & #blue_value (Imports),
+# preserving green/red strictly for signed surplus/deficit values.
+types market_panel {
+	type trade_partners_chart = compact_chart {
+		blockoverride "labels" {
+			widget = {
+				size = { 122 112 }
+				parentanchor = vcenter
 
-            blockoverride "show_more_button_visibility" {
-                visible = "[GreaterThan_int32(GetDataModelSize(Market.GetOwner.MakeScope.GetList('trade_partners_all_markets_export')), '(int32)3')]"
-            }
+				scrollarea = {
+					size = { 122 112 }
+					scrollbarpolicy_horizontal = always_off
+					alwaystransparent = no
 
-            blockoverride "heading" {
-                text = "TRADE_PARTNERS_EXPORT_PARTNERS_GRAPH_TITLE"
-            }
+					scrollwidget = {
+						fixedgridbox = {
+							addrow = 28
+							addcolumn = 108
+							flipdirection = yes
+							datamodel_wrap = 1
+							block "datamodel" {}
 
-            blockoverride "tooltip" {
-                tooltip = "TRADE_PARTNERS_EXPORT_PARTNERS_TITLE"
-                tooltipwidget = {
-                    RegularTooltip_MarketWorldMarketExportPartners = {}
-                }
-            }
+							item = {
+								widget = {
+									size = { 108 28 }
+									block "tooltip" {}
+									block "pie_item_goto_button" {}
 
-            blockoverride "pieslice" {
-                value = "[GuiScope.SetRoot( Scope.GetMarket.MakeScope ).AddScope('base_market', Market.MakeScope).ScriptValue('trade_partners_total_imports_from_target')]"
-            }
+									icon = {
+										position = { 2 6 }
+										size = { 3 16 }
+										texture = "/gfx/interface/piechart/piechart_legend.dds"
+										block "color" {}
+									}
+									textbox = {
+										position = { 7 2 }
+										size = { 58 24 }
+										align = left|nobaseline
+										fontsize = 13
+										fontsize_min = 10
+										elide = right
+										block "rightside1_info" {}
+									}
+									textbox = {
+										position = { 66 2 }
+										size = { 41 24 }
+										align = right|nobaseline
+										fontsize = 12
+										fontsize_min = 9
+										elide = right
+										block "rightside2_info" {}
+									}
+								}
+							}
+						}
+					}
+					scrollbar_vertical = {
+						using = vertical_scrollbar
+					}
+				}
 
-            blockoverride "chart_empty_state" {
-                textbox = {
-                    visible = "[EqualTo_int32(GetDataModelSize(Market.GetOwner.MakeScope.GetList('trade_partners_all_markets_export')), '(int32)0')]"
-                    parentanchor = center
-                    autoresize = yes
-                    align = nobaseline
-                    using = empty_state_text_properties
-                    text = "NONE"
-                }
-            }
+				# Soft top/bottom fade to cushion mid-scroll edge clipping
+				icon = {
+					parentanchor = top|left
+					size = { 108 8 }
+					texture = "gfx/interface/backgrounds/dark_area.dds"
+					alpha = 0.35
+					alwaystransparent = yes
 
-            blockoverride "color" {
-                color = "[Scope.GetMarket.GetOwner.GetMapColor]"
-            }
-            
-            blockoverride "pie_item_goto_button" {
-                button = {
-                    using = clean_button
-                    size = { 100% 100% }
-                    onclick = "[InformationPanelBar.OpenMarketPanel(Scope.GetMarket.Self)]"    
-                }
-            }
+					modify_texture = {
+						texture = "gfx/interface/masks/fade_vertical_bottom.dds"
+						spriteType = Corneredstretched
+						blend_mode = alphamultiply
+					}
+				}
+				icon = {
+					parentanchor = bottom|left
+					size = { 108 8 }
+					texture = "gfx/interface/backgrounds/dark_area.dds"
+					alpha = 0.35
+					alwaystransparent = yes
 
-            blockoverride "leftside_info" {
-                visible = no
-            }
+					modify_texture = {
+						texture = "gfx/interface/masks/fade_vertical_top.dds"
+						spriteType = Corneredstretched
+						blend_mode = alphamultiply
+					}
+				}
+			}
+		}
+	}
 
-            blockoverride "rightside1_info" {
-                raw_text = " [Scope.GetMarket.GetOwner.GetFlagTextIcon] [GuiScope.SetRoot( Scope.GetMarket.MakeScope ).AddScope('base_market', Market.MakeScope).ScriptValue('trade_partners_total_imports_from_target')|vD]"
-            }
+	type trade_partners_charts = flowcontainer {
+		spacing = 5
 
-            blockoverride "rightside2_info" {
-                visible = no
-            }
-        }
+		trade_partners_chart = {
+			blockoverride "datamodel" {
+				datamodel = "[Market.GetOwner.MakeScope.GetList('trade_partners_all_markets_export')]"
+			}
 
-        compact_chart = {
-            blockoverride "datamodel" {
-                datamodel = "[Market.GetOwner.MakeScope.GetList('trade_partners_all_markets_import')]"
-            }
+			blockoverride "heading" {
+				text = "TRADE_PARTNERS_EXPORT_PARTNERS_GRAPH_TITLE"
+				tooltipwidget = {
+					RegularTooltip_TradePartnersExportHeader = {}
+				}
+			}
 
-            blockoverride "show_more_button_visibility" {
-                visible = "[GreaterThan_int32(GetDataModelSize(Market.GetOwner.MakeScope.GetList('trade_partners_all_markets_import')), '(int32)3')]"
-            }
+			blockoverride "tooltip" {
+				tooltipwidget = {
+					RegularTooltip_MarketWorldMarketExportPartners = {}
+				}
+			}
 
-            blockoverride "heading" {
-                text = "TRADE_PARTNERS_IMPORT_PARTNERS_GRAPH_TITLE"
-            }
+			blockoverride "pieslice" {
+				value = "[GuiScope.SetRoot( Scope.GetMarket.MakeScope ).AddScope('base_market', Market.MakeScope).ScriptValue('trade_partners_total_imports_from_target')]"
+			}
 
-            blockoverride "tooltip" {
-                tooltip = "TRADE_PARTNERS_IMPORT_PARTNERS_TITLE"
-                tooltipwidget = {
-                    RegularTooltip_MarketWorldMarketImportPartners = {}
-                }
-            }
+			blockoverride "chart_empty_state" {
+				textbox = {
+					visible = "[EqualTo_int32(GetDataModelSize(Market.GetOwner.MakeScope.GetList('trade_partners_all_markets_export')), '(int32)0')]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					using = empty_state_text_properties
+					text = "NONE"
+				}
+			}
 
-            blockoverride "pieslice" {
-                value = "[GuiScope.SetRoot( Scope.GetMarket.MakeScope ).AddScope('base_market', Market.MakeScope).ScriptValue('trade_partners_total_exports_to_target')]"
-            }
+			blockoverride "color" {
+				color = "[Scope.GetMarket.GetOwner.GetMapColor]"
+			}
 
-            blockoverride "chart_empty_state" {
-                textbox = {
-                    visible = "[EqualTo_int32(GetDataModelSize(Market.GetOwner.MakeScope.GetList('trade_partners_all_markets_import')), '(int32)0')]"
-                    parentanchor = center
-                    autoresize = yes
-                    align = nobaseline
-                    using = empty_state_text_properties
-                    text = "NONE"
-                }
-            }
+			blockoverride "pie_item_goto_button" {
+				button = {
+					using = clean_button
+					size = { 100% 100% }
+					onclick = "[InformationPanelBar.OpenMarketPanel(Scope.GetMarket.Self)]"
+				}
+			}
 
-            blockoverride "color" {
-                color = "[Scope.GetMarket.GetOwner.GetMapColor]"
-            }
-            
-            blockoverride "pie_item_goto_button" {
-                button = {
-                    using = clean_button
-                    size = { 100% 100% }
-                    onclick = "[InformationPanelBar.OpenMarketPanel(Scope.GetMarket.Self)]"    
-                }
-            }
+			blockoverride "rightside1_info" {
+				raw_text = "[Scope.GetMarket.GetOwner.GetFlagTextIcon] #v [GuiScope.SetRoot( Scope.GetMarket.MakeScope ).AddScope('base_market', Market.MakeScope).ScriptValue('trade_partners_total_imports_from_target')|0D]#!"
+			}
 
-            blockoverride "leftside_info" {
-                visible = no
-            }
+			blockoverride "rightside2_info" {
+				visible = "[GreaterThan_CFixedPoint(Market.GetTotalExportedAmount, '(CFixedPoint)0')]"
+				raw_text = "#gold_value [Divide_CFixedPoint(GuiScope.SetRoot( Scope.GetMarket.MakeScope ).AddScope('base_market', Market.MakeScope).ScriptValue('trade_partners_total_imports_from_target'), Max_CFixedPoint(Market.GetTotalExportedAmount, '(CFixedPoint)1'))|%1]#!"
+			}
+		}
 
-            blockoverride "rightside1_info" {
-                raw_text = " [Scope.GetMarket.GetOwner.GetFlagTextIcon] [GuiScope.SetRoot( Scope.GetMarket.MakeScope ).AddScope('base_market', Market.MakeScope).ScriptValue('trade_partners_total_exports_to_target')|vD]"
-            }
+		trade_partners_chart = {
+			blockoverride "datamodel" {
+				datamodel = "[Market.GetOwner.MakeScope.GetList('trade_partners_all_markets_import')]"
+			}
 
-            blockoverride "rightside2_info" {
-                visible = no
-            }
-        }
-    }
+			blockoverride "heading" {
+				text = "TRADE_PARTNERS_IMPORT_PARTNERS_GRAPH_TITLE"
+				tooltipwidget = {
+					RegularTooltip_TradePartnersImportHeader = {}
+				}
+			}
+
+			blockoverride "tooltip" {
+				tooltipwidget = {
+					RegularTooltip_MarketWorldMarketImportPartners = {}
+				}
+			}
+
+			blockoverride "pieslice" {
+				value = "[GuiScope.SetRoot( Scope.GetMarket.MakeScope ).AddScope('base_market', Market.MakeScope).ScriptValue('trade_partners_total_exports_to_target')]"
+			}
+
+			blockoverride "chart_empty_state" {
+				textbox = {
+					visible = "[EqualTo_int32(GetDataModelSize(Market.GetOwner.MakeScope.GetList('trade_partners_all_markets_import')), '(int32)0')]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					using = empty_state_text_properties
+					text = "NONE"
+				}
+			}
+
+			blockoverride "color" {
+				color = "[Scope.GetMarket.GetOwner.GetMapColor]"
+			}
+
+			blockoverride "pie_item_goto_button" {
+				button = {
+					using = clean_button
+					size = { 100% 100% }
+					onclick = "[InformationPanelBar.OpenMarketPanel(Scope.GetMarket.Self)]"
+				}
+			}
+
+			blockoverride "rightside1_info" {
+				raw_text = "[Scope.GetMarket.GetOwner.GetFlagTextIcon] #v [GuiScope.SetRoot( Scope.GetMarket.MakeScope ).AddScope('base_market', Market.MakeScope).ScriptValue('trade_partners_total_exports_to_target')|0D]#!"
+			}
+
+			blockoverride "rightside2_info" {
+				visible = "[GreaterThan_CFixedPoint(Market.GetTotalImportedAmount, '(CFixedPoint)0')]"
+				raw_text = "#blue_value [Divide_CFixedPoint(GuiScope.SetRoot( Scope.GetMarket.MakeScope ).AddScope('base_market', Market.MakeScope).ScriptValue('trade_partners_total_exports_to_target'), Max_CFixedPoint(Market.GetTotalImportedAmount, '(CFixedPoint)1'))|%1]#!"
+			}
+		}
+	}
 }
