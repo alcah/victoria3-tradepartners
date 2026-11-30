@@ -729,11 +729,10 @@ types market_panel
 						}
 					}
 					# TRADE PARTNERS
-					flowcontainer = {
+					trade_partners_charts = {
 						visible = "[Not(GetVariableSystem.Exists( 'market_world_market_charts' ))]"
 						parentanchor = hcenter
 						margin_top = 5
-						trade_partners_charts = {}
 					}
 				}
 			}
