@@ -1,6 +1,13 @@
 ﻿types market_panel {
     type trade_partners_charts = flowcontainer {
         spacing = 5
+        state = {
+            name = recalc_trade
+            next = recalc_trade
+            duration = 5
+            trigger_on_create = no
+            on_finish = "[TradePartnersRecalculate()]"
+        }
         compact_chart = {
             blockoverride "datamodel" {
                 datamodel = "[Market.GetOwner.MakeScope.GetList('trade_partners_all_markets_export')]"
