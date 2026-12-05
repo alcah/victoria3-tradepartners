@@ -21,3 +21,9 @@ macro = {
 	definition = "TradePartnersIsExporterTo(Exporter, Importer)"
 	replace_with = "GreaterThanOrEqualTo_CFixedPoint(TradePartnersGetExportsTo(Exporter, Importer), '(CFixedPoint)1')"
 }
+
+macro = {
+	description = "Recalculate trade partners"
+	definition = "TradePartnersRecalculate()"
+	replace_with = "GetScriptedGui('trade_partners_scripted_gui').Execute(GuiScope.SetRoot(MarketPanel.GetMarket.MakeScope).End)"
+}

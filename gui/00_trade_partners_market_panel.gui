@@ -13,13 +13,11 @@ types market_panel
 {
 	type market_panel = default_block_window {
 		name = "market_panel"
-		# TRADE PARTNERS
 		state = {
 			name = _show
 			duration = 0
-			on_start = "[GetScriptedGui('trade_partners_scripted_gui').Execute(GuiScope.SetRoot(MarketPanel.GetMarket.MakeScope).End)]"
+			on_start = "[TradePartnersRecalculate()]"
 		}
-		
 		blockoverride "animation_state_block" {
 			state = {
 				name = _show
@@ -731,18 +729,10 @@ types market_panel
 						}
 					}
 					# TRADE PARTNERS
-					flowcontainer = {
+					trade_partners_charts = {
 						visible = "[Not(GetVariableSystem.Exists( 'market_world_market_charts' ))]"
-						margin_top = 5
 						parentanchor = hcenter
-						state = {
-							name = recalc_trade
-							next = recalc_trade
-							duration = 5
-							trigger_on_create = yes
-							on_finish = "[GetScriptedGui('trade_partners_scripted_gui').Execute(GuiScope.SetRoot(MarketPanel.GetMarket.MakeScope).End)]"
-						}
-						trade_partners_charts = {}
+						margin_top = 5
 					}
 				}
 			}
